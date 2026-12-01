@@ -1,115 +1,108 @@
 # E-commerce Customer Analytics and Streaming Demo
 
-A Python project that explores the Online Retail II transaction dataset through batch analytics, customer segmentation, an exploratory inactivity classifier, market-basket recommendations, and a separate Kafka/Spark streaming demonstration.
+![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python) ![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B) ![Kafka](https://img.shields.io/badge/Streaming-Kafka-black) ![Spark](https://img.shields.io/badge/Processing-Spark-E25A1C)
 
-This is an educational analytics project, not a production-ready retail platform. The Streamlit dashboard reads generated CSV files; it is **not connected to the Kafka stream**.
+A Python analytics project exploring the **Online Retail II** transaction dataset through batch processing, RFM customer segmentation, an exploratory inactivity classifier, association-rule recommendations and a separate Kafka/Spark streaming demonstration.
 
-## What is implemented
+> **Scope:** The Streamlit dashboard reads generated batch CSV files; it is not connected to the Kafka stream. This is an educational project, not a production retail platform.
 
-| Component | Implementation |
+## Implemented components
+
+| Component | Purpose |
 |---|---|
-| Data preparation | Pandas cleaning, validation, and feature creation |
-| Exploratory analysis | Sales, product, country, and time-based charts |
-| Customer segmentation | RFM metrics and rule-based customer groups |
-| Inactivity classification | Scikit-learn Random Forest using customer-level aggregates |
-| Business insights | Deterministic rules and descriptive analytics |
-| Product recommendations | Apriori frequent itemsets and association rules |
-| Event streaming demo | Kafka producer replays cleaned transaction rows |
-| Stream processing demo | Spark Structured Streaming consumes Kafka events and calculates windowed aggregates |
-| Dashboard | Streamlit views precomputed batch outputs |
+| Batch processing | Data cleaning and feature creation |
+| EDA / visualization | Sales, product, country and time-based analysis |
+| RFM analysis | Recency, frequency and monetary customer segmentation |
+| Churn model | Exploratory Random Forest inactivity classifier |
+| Insights | Rule-based descriptive business insights |
+| Recommendations | Apriori itemsets and association rules |
+| Streaming demo | Kafka producer and Spark Structured Streaming consumer |
+| Dashboard | Streamlit views of precomputed batch outputs |
 
 ## Architecture
 
 ### Batch analytics
 
-```text
-Online Retail II CSV
-        |
-        v
-batch_processing.py
-        |
-        v
-Cleaned transaction CSV
-        |
-        +------> visualization.py
-        |
-        +------> rfm_analysis.py
-        |             |
-        |             v
-        |       churn_model.py
-        |             |
-        |             v
-        |       ai_insights.py
-        |
-        +------> recommendation.py
-                      |
-                      v
-             outputs/*.csv and charts
-                      |
-                      v
-                dashboard.py
+```mermaid
+flowchart TD
+ A[Online Retail II CSV] --> B[Batch cleaning and features]
+ B --> C[Clean transaction data]
+ C --> D[RFM analysis]
+ C --> E[EDA and visualization]
+ D --> F[Inactivity model]
+ D --> G[Business insights]
+ C --> H[Apriori recommendations]
+ E --> I[Generated outputs]
+ F --> I
+ G --> I
+ H --> I
+ I --> J[Streamlit dashboard]
 ```
 
 ### Separate streaming demonstration
 
-```text
-Cleaned transaction CSV
-        |
-        v
-producer.py
-        |
-        v
-Kafka topic: retail_orders
-        |
-        v
-spark_streaming.py
-        |
-        v
-Windowed console analytics
+```mermaid
+flowchart LR
+ A[Clean transaction CSV] --> B[Kafka producer]
+ B --> C[Kafka topic retail_orders]
+ C --> D[Spark Structured Streaming]
+ D --> E[Windowed console aggregates]
 ```
 
-The streaming consumer currently prints its aggregates; it does not write them into the Streamlit dashboard.
+Streaming output is currently printed by the consumer; it is not shown in the dashboard.
 
 ## Requirements
-
-- Python 3.9 or newer
-- Java 11 or newer for the Spark streaming demonstration
-- Kafka for the streaming demonstration (Docker Compose can start a local broker)
-- The Online Retail II CSV dataset, downloaded separately
+- Python 3.9+.
+- Java 11+ for Spark streaming.
+- Kafka broker for the streaming demo.
+- Online Retail II CSV dataset, downloaded separately.
 
 ## Dataset setup
-
-The dataset is deliberately not stored in this repository. Create a local `data/` directory and place the downloaded CSV at:
+Create a local `data/` directory and place the dataset at:
 
 ```text
 data/online_retail_II.csv
 ```
 
-The default path can be overridden with `RETAIL_DATASET_PATH`. Do not commit the dataset or generated outputs.
+The path can be overridden using `RETAIL_DATASET_PATH`. Do not commit source datasets or generated outputs.
 
-## Local installation
+## Installation
 
 ```bash
+git clone https://github.com/M-Abdullah-Shahzad/AI-RealTime-Ecommerce-Analytics.git
+cd AI-RealTime-Ecommerce-Analytics
 python -m venv .venv
+```
+
+Activate:
+
+```powershell
 # Windows PowerShell
 .\.venv\Scripts\Activate.ps1
-# macOS / Linux
-source .venv/bin/activate
+```
 
+```bash
+# macOS/Linux
+source .venv/bin/activate
+```
+
+Install:
+
+```bash
 pip install -r requirements.txt
 ```
 
-For notebook and development tools:
+For development and notebook tools:
 
 ```bash
 pip install -r requirements-dev.txt
 ```
 
-Copy `.env.example` to `.env` if you want to configure the dataset path or Kafka broker. The scripts load this file locally; environment variables already set by the process take precedence.
+Copy `.env.example` to `.env` if configuring dataset path or Kafka broker. Process environment variables take precedence.
 
-## Run batch analytics
+## Run batch pipeline
 
-Run these scripts from the repository root, in order:
+Run from the repository root:
 
 ```bash
 python batch_processing.py
@@ -121,51 +114,50 @@ python recommendation.py
 streamlit run dashboard.py
 ```
 
-The dashboard expects the generated files in `outputs/`. If those files do not exist, run the batch scripts first.
+Run the batch scripts before launching the dashboard because it reads generated files from `outputs/`.
 
-## Run the Kafka and Spark demo
-
-Start a Kafka broker and set `KAFKA_BROKER` to its address. With Docker Compose, the internal address is `kafka:29092`; for a local broker it is normally `localhost:9092`.
-
-In separate terminals:
+## Run Kafka and Spark demo
+Start Kafka and configure `KAFKA_BROKER`. In separate terminals, start the consumer before the producer:
 
 ```bash
 python spark_streaming.py
 python producer.py
 ```
 
-The producer asks which replay mode to use. Start the Spark consumer before the producer so it can receive the events. This simulates replaying historical transactions; it is not a live connection to an e-commerce order system.
+The producer replays historical transactions; this is not a live integration with an online store.
 
 ## Docker Compose
 
-1. Place the dataset at `data/online_retail_II.csv`.
-2. Run:
-
-   ```bash
-   docker compose up --build
-   ```
-
-3. The application container runs the batch scripts and then starts Streamlit. The Kafka broker is also started by Compose.
-4. Open `http://localhost:8501`.
-
-To run the streaming demo in the application container, use separate terminals:
-
 ```bash
-docker compose exec bda-app python spark_streaming.py
-docker compose exec -it bda-app python producer.py
+docker compose up --build
 ```
 
-Stop services with `docker compose down`.
+Open `http://localhost:8501`. Stop services with:
 
-## Important modeling limitations
+```bash
+docker compose down
+```
 
-- The current inactivity label is defined as **no purchase in the final 90 days of the observed dataset**. This is retrospective classification, not a validated prediction of future churn.
-- Recency is excluded from the Random Forest input features because it directly defines the inactivity label. A proper future-churn model needs a historical feature cutoff and a separate future label window, followed by time-based validation.
-- No accuracy, ROI, revenue-protection, or business-impact claim is made in this README. Those claims require a reproducible evaluation and a clearly defined business experiment.
-- The business-insight module uses rules and descriptive statistics; it does not call a generative AI model.
-- The Streamlit dashboard reads batch CSV outputs and does not display Kafka/Spark streaming results.
-- Streaming is a local demonstration using replayed historical records, not a production event-ingestion service.
+## Validation and test cases
+
+Run the repository's available tests if present; no specific test command is asserted here. Suggested checks:
+
+| Test | Expected result |
+|---|---|
+| Dataset path | Missing dataset produces a clear error |
+| Batch cleaning | Cleaned transaction output is generated |
+| RFM | Customer-level RFM output is generated |
+| Churn model | Model trains on the documented feature/label split |
+| Recommendations | Frequent itemsets/rules are produced |
+| Dashboard | Loads generated outputs |
+| Kafka producer | Events are published to configured topic |
+| Spark consumer | Windowed aggregates appear in console |
+
+## Modelling limitations
+The inactivity label is defined as no purchase in the final 90 days of the observed dataset. This is retrospective classification, not a validated future-churn forecast. Recency is excluded from Random Forest inputs because it defines the label. A future prediction model needs a historical feature cutoff, a future label window and time-based validation. No business ROI claim is made.
 
 ## Repository hygiene
+Do not commit datasets, credentials, local environments, generated charts, logs or trained model artifacts unless intentionally versioned.
 
-Local environments, datasets, generated CSVs, trained models, logs, and charts are ignored by Git and Docker. Recreate them by following the setup steps above.
+## License
+See repository for licensing terms.
