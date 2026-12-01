@@ -1,6 +1,6 @@
 # E-commerce Customer Analytics and Streaming Demo
 
-![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python) ![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B) ![Kafka](https://img.shields.io/badge/Streaming-Kafka-black) ![Spark](https://img.shields.io/badge/Processing-Spark-E25A1C)
+![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python) ![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B) ![Kafka](https://img.shields.io/badge/Streaming-Kafka-black) ![Spark](https://img.shields.io/badge/Processing-Spark-E25A1C) ![CI](https://github.com/M-Abdullah-Shahzad/AI-RealTime-Ecommerce-Analytics/actions/workflows/ci.yml/badge.svg)
 
 A Python analytics project exploring the **Online Retail II** transaction dataset through batch processing, RFM customer segmentation, an exploratory inactivity classifier, association-rule recommendations and a separate Kafka/Spark streaming demonstration.
 
@@ -140,7 +140,14 @@ docker compose down
 
 ## Validation and test cases
 
-Run the repository's available tests if present; no specific test command is asserted here. Suggested checks:
+Run the same checks used by the GitHub Actions workflow:
+
+```bash
+python -m compileall -q .
+python -m pytest -q
+```
+
+The CI workflow runs compilation and pytest on pushes and pull requests to `main`. Suggested data/integration checks:
 
 | Test | Expected result |
 |---|---|
